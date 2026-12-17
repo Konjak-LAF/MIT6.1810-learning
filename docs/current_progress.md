@@ -1,27 +1,32 @@
 TODO:
 
-- lab :           util
-- read OSTEP:     chapt5
+- lab :           syscall
+- read OSTEP:     chapt6
 - read xv6-book:  chapt2
 
-## 1. Lab util：Unix Utilities
+## 2. Lab syscall：System Calls
 
-**目标**：熟悉 xv6 用户态编程、系统调用接口、管道与进程控制。
+**目标**：从用户态 stubs 到内核分发，完整添加系统调用（如 `trace` / `sysinfo`）。
 
-- **对应视频**：LEC 1（Intro / xv6 book）、LEC 2（C in xv6）
+- **对应视频**：LEC 3（OS organization & system calls）、LEC 5（System call entry/exit）、LEC 6（GDB calling conventions）
 - **xv6-book**：
-  - **Chapter 1: Operating system interfaces**
-    - 重点：`fork`、`exec`、`wait`、`pipe`、文件描述符、`read/write/close`
+  - **Chapter 2: Operating system organization**
+    - 重点：kernel/user mode、syscall 路径、`proc` 结构
+  - **Chapter 4: Traps and system calls**
+    - 重点：4.2–4.5 `ecall`、`usertrap`、`syscall()` 分发
 - **xv6 源码阅读**：
-  - `user/user.h`：用户态系统调用声明
-  - `user/usys.pl`：用户态 syscall stub 生成
-  - `user/init.c`、`user/sh.c`、`user/cat.c`、`user/wc.c`：用户程序写法参考
-  - `kernel/syscall.c`：syscall 分发入口（先建立全景印象）
-  - `kernel/sysfile.c`：`sys_read` / `sys_write` / `sys_open` 等实现
-  - `kernel/exec.c`：`exec` 如何加载并运行程序
+  - `user/user.h`：添加用户态函数声明
+  - `user/usys.pl`：生成 `ecall` stub
+  - `kernel/syscall.h`：系统调用号定义
+  - `kernel/syscall.c`：`syscall()` 分发、`syscalls[]` 表、参数获取 `argint/argaddr/argstr`
+  - `kernel/sysproc.c`：系统调用内核实现（如 `sys_trace`/`sys_sysinfo`）
+  - `kernel/proc.h`：`struct proc`（添加字段保存 trace mask / sysinfo）
+  - `kernel/proc.c`：`allocproc`、`freeproc`、`fork` 中状态初始化/复制
+  - `kernel/defs.h`：内核函数声明
+  - `kernel/trap.c`：`usertrap` 中 syscall 前后处理点
 - **OSTEP**：
-  - 第4章 抽象：进程
-  - 第5章 插叙：进程 API（`fork`、`wait`、`exec`）
+  - 第5章 进程 API
+  - 第6章 机制：受限直接执行
 - **关键点**：
-  - 管道、重定向、`fork` + `exec` 组合
-  - xv6 用户程序不能链接完整 libc，需只用 `user/user.h` 中的接口
+  - 用户态 stub → `a7` 放 syscall 号 → `ecall` → `usertrap` → `syscall()` → `sys_xxx()`
+  - 注意 `fork` 时哪些进程字段需要子进程复制/清零
